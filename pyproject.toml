@@ -5,7 +5,6 @@ description = "AI-based Intelligent Firewall Environment for Meta PyTorch OpenEn
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "openenv[core]>=0.2.0",
     "fastapi>=0.115.0",
     "uvicorn[standard]>=0.24.0",
     "pydantic>=2.0.0",

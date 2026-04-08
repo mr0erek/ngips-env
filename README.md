@@ -1,3 +1,13 @@
+---
+title: AI Firewall Environment
+emoji: 🔥
+colorFrom: blue
+colorTo: purple
+sdk: docker
+app_file: server/app.py
+pinned: false
+---
+
 # AI Firewall Environment
 
 A real-world OpenEnv environment for training and evaluating AI agents on intelligent network firewall decision-making.
