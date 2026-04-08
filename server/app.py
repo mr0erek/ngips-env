@@ -1,15 +1,18 @@
 from openenv.core.env_server import create_fastapi_app
 from .ai_firewall_environment import AIFirewallEnvironment
-from models import FirewallAction, FirewallObservation
+
+# Import models with fallback
+try:
+    from ..models import FirewallAction, FirewallObservation
+except (ImportError, ValueError):
+    from models import FirewallAction, FirewallObservation
 
 def main():
     """Entry point for uvicorn / OpenEnv server"""
-    env = AIFirewallEnvironment()
     app = create_fastapi_app(
         env_class=AIFirewallEnvironment,
         action_class=FirewallAction,
         observation_class=FirewallObservation,
-        env_instance=env
     )
     return app
 

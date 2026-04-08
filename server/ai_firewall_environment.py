@@ -21,6 +21,9 @@ class AIFirewallEnvironment(Environment):
         self.false_positives = 0
         self.total_reward = 0.0
 
+    # Enable concurrent WebSocket sessions to handle multiple clients
+    SUPPORTS_CONCURRENT_SESSIONS: bool = True
+
     def reset(self, task_id: int = 0) -> FirewallObservation:
         """Start a new episode with one of the 3 difficulty levels."""
         self.episode_id = str(uuid.uuid4())
@@ -32,9 +35,25 @@ class AIFirewallEnvironment(Environment):
         self.total_reward = 0.0
 
         self.traffic_sequence, self.true_labels = self._generate_traffic(task_id)
-        return self._get_observation(0)
+        
+        # Get first packet
+        first_packet = self.traffic_sequence[0]
+        return FirewallObservation(
+            packet_id=first_packet["packet_id"],
+            src_ip=first_packet["src_ip"],
+            dst_port=first_packet["dst_port"],
+            protocol=first_packet["protocol"],
+            packet_size=first_packet["packet_size"],
+            tcp_flags=first_packet["tcp_flags"],
+            anomaly_score=first_packet["anomaly_score"],
+            task_level=first_packet["task_level"],
+            features=first_packet["features"],
+            reward=0.0,
+            done=False,
+            info={"episode_id": self.episode_id, "task_level": task_id}
+        )
 
-    def step(self, action: FirewallAction) -> StepResult:
+    def step(self, action: FirewallAction) -> FirewallObservation:  # type: ignore[override]
         """Process one packet and return reward + next observation."""
         self.step_count += 1
         packet_idx = self.step_count - 1
@@ -56,19 +75,51 @@ class AIFirewallEnvironment(Environment):
         self.security_score = max(0.0, min(1.0, self.security_score))
 
         done = self.step_count >= len(self.traffic_sequence)
-        obs = None if done else self._get_observation(self.step_count)
-
-        return StepResult(
-            observation=obs,
-            reward=reward,
-            done=done,
-            info={
-                "true_action": true_action,
-                "security_score": self.security_score,
-                "false_positives": self.false_positives,
-                "blocked_attacks": self.blocked_attacks
-            }
-        )
+        
+        # Return the next observation with reward and done fields
+        if done:
+            # Return a terminal observation
+            return FirewallObservation(
+                packet_id=-1,
+                src_ip="0.0.0.0",
+                dst_port=0,
+                protocol="NONE",
+                packet_size=0,
+                tcp_flags="NONE",
+                anomaly_score=0.0,
+                task_level=self.current_task,
+                features={},
+                reward=reward,
+                done=True,
+                info={
+                    "true_action": true_action,
+                    "security_score": self.security_score,
+                    "false_positives": self.false_positives,
+                    "blocked_attacks": self.blocked_attacks,
+                    "episode_complete": True
+                }
+            )
+        else:
+            next_packet = self.traffic_sequence[self.step_count]
+            return FirewallObservation(
+                packet_id=next_packet["packet_id"],
+                src_ip=next_packet["src_ip"],
+                dst_port=next_packet["dst_port"],
+                protocol=next_packet["protocol"],
+                packet_size=next_packet["packet_size"],
+                tcp_flags=next_packet["tcp_flags"],
+                anomaly_score=next_packet["anomaly_score"],
+                task_level=next_packet["task_level"],
+                features=next_packet["features"],
+                reward=reward,
+                done=False,
+                info={
+                    "true_action": true_action,
+                    "security_score": self.security_score,
+                    "false_positives": self.false_positives,
+                    "blocked_attacks": self.blocked_attacks
+                }
+            )
 
     def _generate_traffic(self, task_level: int) -> Tuple[List[Dict], List[str]]:
         """Traffic generator with 3 progressive difficulty levels."""
@@ -149,20 +200,6 @@ class AIFirewallEnvironment(Environment):
             true_actions.append(true_action)
 
         return traffic, true_actions
-
-    def _get_observation(self, idx: int) -> FirewallObservation:
-        packet = self.traffic_sequence[idx]
-        return FirewallObservation(
-            packet_id=packet["packet_id"],
-            src_ip=packet["src_ip"],
-            dst_port=packet["dst_port"],
-            protocol=packet["protocol"],
-            packet_size=packet["packet_size"],
-            tcp_flags=packet["tcp_flags"],
-            anomaly_score=packet["anomaly_score"],
-            task_level=packet["task_level"],
-            features=packet["features"]
-        )
 
     def _calculate_reward(self, agent_decision: str, true_decision: str, step: int) -> float:
         """Meaningful reward with partial progress signals."""

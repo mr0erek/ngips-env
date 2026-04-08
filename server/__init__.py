@@ -7,5 +7,6 @@
 """Ngips Env environment server components."""
 
 from .NGIPS_ENV_environment import NgipsEnvEnvironment
+from .ai_firewall_environment import AIFirewallEnvironment
 
-__all__ = ["NgipsEnvEnvironment"]
+__all__ = ["NgipsEnvEnvironment", "AIFirewallEnvironment"]

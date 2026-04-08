@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from typing import Literal, Dict, Any, Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from openenv.core.env_server import Action, Observation, State
 
 
@@ -29,7 +29,10 @@ class FirewallObservation(Observation):
     tcp_flags: str
     anomaly_score: float
     task_level: int
-    features: Dict[str, Any] = {}
+    features: Dict[str, Any] = Field(default_factory=dict)
+    reward: float = 0.0
+    done: bool = False
+    info: Dict[str, Any] = Field(default_factory=dict)
 
 
 class FirewallState(State):
@@ -55,4 +58,4 @@ class NgipsEnvObservation(Observation):
     message_length: int
     done: bool = False
     reward: float = 0.0
-    metadata: Dict[str, Any] = {}
+    metadata: Dict[str, Any] = Field(default_factory=dict)
