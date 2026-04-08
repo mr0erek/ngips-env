@@ -1,0 +1,23 @@
+[project]
+name = "ngips-env"
+version = "1.0.0"
+description = "AI-based Intelligent Firewall Environment for Meta PyTorch OpenEnv Hackathon"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "openenv-core>=0.1.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "pydantic>=2.9.0",
+]
+
+[project.scripts]
+# Required by OpenEnv validator for server entry point
+server = "server.app:main"
+
+[tool.uv]
+dev-dependencies = []
+
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"

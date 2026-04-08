@@ -1,0 +1,51 @@
+name: ngips-env
+version: "1.0.0"
+description: An OpenEnv environment simulating an AI-based intelligent firewall system for real-time network traffic decision-making in cybersecurity.
+
+# Environment metadata
+author: Shiv Patel
+license: MIT
+tags:
+  - cybersecurity
+  - firewall
+  - intrusion-prevention
+  - network-security
+  - reinforcement-learning
+
+# Tasks / Difficulty levels
+tasks:
+  - id: 0
+    name: Easy
+    description: Basic traffic classification with clear malicious indicators (suspicious ports and high anomaly scores).
+  - id: 1
+    name: Medium
+    description: Sequence-aware detection including port scanning and subtle attack patterns.
+  - id: 2
+    name: Hard
+    description: Adaptive and ambiguous traffic with stealth attacks and mixed benign/malicious behavior.
+
+# Core specification
+observation_space:
+  type: structured
+  description: JSON-compatible observation containing packet metadata, anomaly score, and contextual features.
+
+action_space:
+  type: discrete
+  options:
+    - ALLOW
+    - BLOCK
+    - LOG_AND_ALLOW
+    - QUARANTINE
+  description: Decision on how to handle the incoming network packet.
+
+reward_structure:
+  type: dense
+  description: Provides partial progress signals based on alignment with ground-truth security decisions, with bonuses for early detection and penalties for missed attacks or false positives.
+
+entrypoint:
+  module: server.ai_firewall_environment
+  class: AIFirewallEnvironment
+
+# Additional configuration
+max_episode_steps: 35
+supports_reset_with_task_id: true

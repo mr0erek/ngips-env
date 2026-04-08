@@ -1,0 +1,2 @@
+[console_scripts]
+server = NGIPS_ENV.server.app:main

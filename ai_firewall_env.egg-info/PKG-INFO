@@ -1,0 +1,124 @@
+Metadata-Version: 2.4
+Name: ai-firewall-env
+Version: 1.0.0
+Summary: AI-based Intelligent Firewall Environment for Meta PyTorch OpenEnv Hackathon
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: openenv-core>=0.1.0
+Requires-Dist: fastapi>=0.115.0
+Requires-Dist: uvicorn[standard]>=0.30.0
+Requires-Dist: pydantic>=2.9.0
+
+# AI Firewall Environment
+
+## Overview
+
+This OpenEnv environment simulates an AI-based intelligent firewall for network security. The agent acts as a next-generation firewall that processes incoming network packets in real time and decides whether to allow, block, log, or quarantine each packet.
+
+The environment is designed for training reinforcement learning or agentic models in a realistic cybersecurity scenario. It strictly follows the OpenEnv specification and provides three progressive difficulty levels.
+
+## Key Features
+
+- Real-world cybersecurity task (intrusion prevention)
+- Three difficulty levels: Easy, Medium, and Hard
+- Dense reward function with partial progress signals
+- Typed observation, action, and state models
+- Full compliance with OpenEnv APIs (`reset()`, `step()`, `state()`)
+- Containerized deployment via Docker
+
+## Tasks
+
+**Easy Task**  
+Basic traffic classification using obvious indicators such as known malicious ports and high anomaly scores.
+
+**Medium Task**  
+Sequence detection including port scanning patterns and moderately subtle attacks.
+
+**Hard Task**  
+Handling ambiguous and stealthy traffic with mixed benign and malicious behavior, requiring more sophisticated decision-making.
+
+## Observation Space
+
+The observation is a structured `FirewallObservation` containing:
+
+- `packet_id`: Unique identifier for the current packet
+- `src_ip`: Source IP address
+- `dst_port`: Destination port
+- `protocol`: TCP or UDP
+- `packet_size`: Size of the packet in bytes
+- `tcp_flags`: TCP flags (e.g., SYN, ACK, RST)
+- `anomaly_score`: Normalized anomaly detection score (0.0 to 1.0)
+- `task_level`: Current difficulty level (0, 1, or 2)
+- `features`: Additional contextual dictionary
+
+## Action Space
+
+The agent must return a `FirewallAction` with one of the following decisions:
+
+- `ALLOW`
+- `BLOCK`
+- `LOG_AND_ALLOW`
+- `QUARANTINE`
+
+An optional `reason` field may be included for logging or grading purposes.
+
+## State
+
+The environment exposes a `FirewallState` containing episode metadata, step count, security score, blocked attacks, false positives, and cumulative reward.
+
+## Reward Function
+
+The reward is dense and provides partial credit:
+- Correct decisions yield positive rewards (with early-detection bonuses)
+- Missed attacks incur significant penalties
+- False positives incur moderate penalties
+- Partial credit is given for conservative actions such as `LOG_AND_ALLOW` on attacks
+
+## Setup and Usage
+
+### Local Installation
+
+```bash
+pip install -e .
+```
+
+### Running the Environment
+
+The environment can be started via the OpenEnv server or deployed as a Docker container.
+
+### Deployment
+
+This environment is designed to run on Hugging Face Spaces. Use the provided `Dockerfile` to build and deploy.
+
+```bash
+openenv push --repo-id YOUR_USERNAME/ai-firewall-env
+```
+
+### Baseline Evaluation
+
+A baseline inference script is included to verify reproducible scores across difficulty levels.
+
+## Files
+
+- `models.py` — Typed data models (Action, Observation, State)
+- `server/ai_firewall_environment.py` — Core environment implementation
+- `openenv.yaml` — Environment manifest
+- `Dockerfile` — Container definition
+- `baseline.py` — Reproducible baseline agent evaluation
+
+## Requirements
+
+See `requirements.txt` or `pyproject.toml` for dependencies.
+
+## Compliance
+
+This submission meets all Round 1 requirements:
+- Real-world task simulation
+- Full OpenEnv specification compliance
+- Minimum three tasks with progressive difficulty
+- Meaningful reward function with partial progress signals
+- Baseline inference script with reproducible scores
+- Deployment-ready with Dockerfile
+- Complete documentation
+
+For questions or contributions, please refer to the Hugging Face Space associated with this environment.
