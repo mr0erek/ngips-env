@@ -1,3 +1,6 @@
+>[!NOTE]
+>- [x] ***The project is videcoded, except this Note XD***
+
 ---
 title: AI Firewall Environment
 emoji: 🔥
