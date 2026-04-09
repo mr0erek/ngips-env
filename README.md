@@ -1,6 +1,3 @@
->[!NOTE]
->- [x] ***The project is videcoded, except this Note XD***
-
 ---
 title: AI Firewall Environment
 emoji: 🔥
@@ -10,6 +7,10 @@ sdk: docker
 app_file: server/app.py
 pinned: false
 ---
+
+>[!NOTE]
+>- [x] ***The project is videcoded, except this Note XD***
+
 
 # AI Firewall Environment
 
